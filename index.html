@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>輔大企管交換學生版圖 - 互動首頁 (明亮版)</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', 'Microsoft JhengHei', '微軟正黑體', sans-serif;
+  background: #F0F4F8; /* 螢幕機背景淡藍 */
+  height: 100vh; width: 100vw;
+  overflow: hidden; 
+  display: flex; justify-content: center; align-items: center;
+}
+
+#poster-wrapper {
+  width: 1080px; height: 1920px;
+  background: #FFFFFF; /* 海報主體為白色 */
+  display: flex; flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 100px rgba(80, 80, 180, 0.1);
+}
+
+/* ── 背景光效 (清爽淡紫) ── */
+.bg-glow {
+  position: absolute; width: 1200px; height: 1200px;
+  background: radial-gradient(circle, rgba(162, 155, 254, 0.15) 0%, transparent 70%);
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* ── HEADER ── */
+.hero-header {
+  background: linear-gradient(135deg, #6C5CE7 0%, #a29bfe 45%, #fd79a8 100%);
+  padding: 100px 60px 80px;
+  text-align: center;
+  z-index: 10;
+}
+.logo-badge {
+  width: 130px; height: 130px; border-radius: 40px;
+  background: rgba(255, 255, 255, 0.3); border: 3px solid #FFF;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 70px; color: white; margin: 0 auto 40px;
+  animation: float 3s ease-in-out infinite;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+.main-title {
+  font-size: 100px; font-weight: 900; color: white; letter-spacing: 12px;
+  margin-bottom: 25px; line-height: 1.1;
+  text-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.subtitle {
+  font-size: 38px; color: rgba(255, 255, 255, 0.9); letter-spacing: 8px; font-weight: 700;
+}
+
+/* ── MAP AREA (明亮馬卡龍配色) ── */
+.map-visual {
+  flex: 1;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+#map-svg { 
+  width: 100%; height: 850px; 
+  filter: drop-shadow(0 15px 30px rgba(80,80,180,0.15)); 
+}
+
+/* ── STATS COUNTER (白色區塊) ── */
+.hero-stats {
+  display: flex; justify-content: space-around;
+  padding: 60px 40px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(5px);
+  border-top: 2px solid rgba(80, 80, 180, 0.05);
+  z-index: 10;
+  box-shadow: 0 -10px 30px rgba(0,0,0,0.03);
+}
+.stat-box { text-align: center; }
+.stat-num { font-size: 110px; font-weight: 900; color: #6C5CE7; line-height: 1; margin-bottom: 20px; }
+.stat-label { font-size: 34px; color: #2D3436; font-weight: 700; }
+
+/* ── CTA BUTTON (明亮果凍感) ── */
+.cta-area {
+  padding: 80px 40px 140px;
+  text-align: center;
+  z-index: 10;
+  background: white;
+}
+.explore-btn {
+  background: linear-gradient(135deg, #6C5CE7 0%, #FD79A8 100%);
+  color: white; font-size: 52px; font-weight: 900;
+  padding: 50px 140px; border-radius: 100px;
+  display: inline-block;
+  box-shadow: 0 15px 40px rgba(108, 92, 231, 0.3);
+  text-decoration: none;
+  animation: pulse 2s infinite;
+  border: none; cursor: pointer;
+  letter-spacing: 4px;
+}
+@keyframes pulse { 
+  0% { transform: scale(1); box-shadow: 0 15px 40px rgba(108, 92, 231, 0.3); }
+  50% { transform: scale(1.03); box-shadow: 0 15px 60px rgba(108, 92, 231, 0.5); }
+  100% { transform: scale(1); box-shadow: 0 15px 40px rgba(108, 92, 231, 0.3); }
+}
+
+.footer-note {
+  margin-top: 50px; font-size: 26px; color: #ABB8C3; font-weight: 700; letter-spacing: 2px;
+}
+</style>
+</head>
+<body>
+
+<div id="poster-wrapper">
+  <div class="bg-glow"></div>
+
+  <div class="hero-header">
+    <div class="logo-badge">✝</div>
+    <h1 class="main-title">輔大企管</h1>
+    <h1 class="main-title">交換學生版圖</h1>
+    <p class="subtitle">FROM FJCU TO THE WORLD</p>
+  </div>
+
+  <div class="map-visual">
+    <svg id="map-svg"></svg>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-box">
+      <div class="stat-num">11</div>
+      <div class="stat-label">國家地區</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">33</div>
+      <div class="stat-label">合作學校</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">47</div>
+      <div class="stat-label">交換學子</div>
+    </div>
+  </div>
+
+  <div class="cta-area">
+    <button class="explore-btn" onclick="startExperience()">按此探索全球據點</button>
+    <p class="footer-note">點擊螢幕開始體驗互動版圖</p>
+  </div>
+</div>
+
+<script>
+// ── 地圖數據 (中國) ──
+const countries = [
+  { name:'法國', center:[2.3, 47] }, { name:'中國', center:[104, 35] },
+  { name:'韓國', center:[127, 36] }, { name:'日本', center:[138, 36] },
+  { name:'荷蘭', center:[5.3, 52.3] }, { name:'德國', center:[10.4, 51] },
+  { name:'捷克', center:[15.4, 49.8] }, { name:'奧地利', center:[14.5, 47.5] },
+  { name:'義大利', center:[12.5, 41.8] }, { name:'美國', center:[-95, 37] },
+  { name:'比利時', center:[4.4, 50.5] }
+];
+
+// ── 渲染炫酷的明亮地圖 ──
+const svg = d3.select('#map-svg');
+const projection = d3.geoNaturalEarth1().scale(180).translate([540, 420]);
+
+d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(world => {
+  const feats = topojson.feature(world, world.objects.countries);
+  
+  // 繪製陸地 (改成淺灰色)
+  svg.append('g').selectAll('path').data(feats.features).join('path')
+    .attr('d', d3.geoPath(projection))
+    .attr('fill', '#DCDCDC') /* Light grey */
+    .attr('stroke', '#FFF')
+    .attr('stroke-width', 1.5);
+
+  const FJCU = [121.5, 25]; // 台灣座標
+  const [tx, ty] = projection(FJCU);
+
+  countries.forEach(c => {
+    const [dx, dy] = projection(c.center);
+    
+    const pathData = `M${tx},${ty} Q${(tx+dx)/2},${Math.min(ty,dy)-120} ${dx},${dy}`;
+    
+    // 交換線條 (粉紫藍漸層)
+    svg.append('path')
+      .attr('d', pathData)
+      .attr('fill', 'none')
+      .attr('stroke', 'url(#line-grad)')
+      .attr('stroke-width', 2.5)
+      .attr('opacity', 0.5)
+      .attr('stroke-dasharray', '1000')
+      .attr('stroke-dashoffset', '1000')
+      .animate([{ strokeDashoffset: '1000' }, { strokeDashoffset: '0' }], 
+               { duration: 2500, iterations: Infinity });
+
+    // 交換據點 (亮紫色)
+    svg.append('circle').attr('cx', dx).attr('cy', dy).attr('r', 8).attr('fill', '#6C5CE7')
+      .attr('stroke', 'white').attr('stroke-width', 2)
+      .append('animate').attr('attributeName', 'r').attr('values', '6;12;6').attr('dur', '2s').attr('repeatCount', 'indefinite');
+  });
+
+  // 輔大發光點 (桃紅色)
+  svg.append('circle').attr('cx', tx).attr('cy', ty).attr('r', 15).attr('fill', '#FD79A8')
+    .attr('stroke', 'white').attr('stroke-width', 3)
+    .style('filter', 'drop-shadow(0 0 15px #FD79A8)');
+});
+
+// 漸層線條 (明亮配色)
+const defs = svg.append('defs');
+const grad = defs.append('linearGradient').attr('id', 'line-grad').attr('x1', '0%').attr('y1', '0%').attr('x2', '100%').attr('y2', '0%');
+grad.append('stop').attr('offset', '0%').attr('stop-color', '#81ECEC'); /* 青藍色 */
+grad.append('stop').attr('offset', '50%').attr('stop-color', '#A29BFE');
+grad.append('stop').attr('offset', '100%').attr('stop-color', '#FD79A8');
+
+// ── 自動縮放 ──
+function autoScale() {
+  const wrapper = document.getElementById('poster-wrapper');
+  const scale = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+  wrapper.style.transform = `scale(${scale})`;
+}
+window.addEventListener('resize', autoScale);
+window.addEventListener('load', autoScale);
+
+// stub
+function startExperience() {
+    alert("正在跳轉至互動版圖名單頁...");
+}
+</script>
+
+</body>
+</html>
